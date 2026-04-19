@@ -1,0 +1,38 @@
+# === Python ===
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+
+# === Virtual Environment ===
+venv/
+.venv/
+env/
+.env/
+
+# === Flask / App specific ===
+instance/
+*.db
+*.sqlite
+*.sqlite3
+
+# === Environment Variables ===
+.env
+.env.*
+*.env
+
+# === IDE & Editors ===
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace
+
+# === OS Files ===
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# === Logs ===
+*.log
+logs/

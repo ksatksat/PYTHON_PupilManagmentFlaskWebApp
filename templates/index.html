@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ClassRoll — Pupil Manager</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500&display=swap"
+        rel="stylesheet" />
+    <style>
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --ink: #1a1a2e;
+            --cream: #f5f0e8;
+            --accent: #c8473a;
+            --gold: #d4a853;
+            --sage: #4a7c59;
+            --paper: #faf7f2;
+            --rule: #d9d0c0;
+            --shadow: rgba(26, 26, 46, 0.12);
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--cream);
+            color: var(--ink);
+            min-height: 100vh;
+            background-image:
+                repeating-linear-gradient(0deg, transparent, transparent 31px, var(--rule) 31px, var(--rule) 32px);
+            background-attachment: fixed;
+        }
+
+        header {
+            background: var(--ink);
+            padding: 0 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 72px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 16px var(--shadow);
+        }
+
+        .logo {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.7rem;
+            font-weight: 900;
+            color: var(--cream);
+            letter-spacing: -0.5px;
+        }
+
+        .logo span {
+            color: var(--gold);
+        }
+
+        .header-meta {
+            font-size: 0.78rem;
+            color: var(--gold);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            font-weight: 500;
+        }
+
+        main {
+            max-width: 960px;
+            margin: 2.5rem auto;
+            padding: 0 1.5rem;
+        }
+
+        /* Toast */
+        #toast {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            background: var(--ink);
+            color: var(--cream);
+            padding: 0.85rem 1.5rem;
+            border-radius: 6px;
+            font-size: 0.88rem;
+            font-weight: 500;
+            z-index: 999;
+            transform: translateY(120%);
+            transition: transform 0.3s ease;
+            border-left: 4px solid var(--gold);
+        }
+
+        #toast.show {
+            transform: translateY(0);
+        }
+
+        #toast.error {
+            border-color: var(--accent);
+        }
+
+        /* Stats bar */
+        .stats-bar {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: var(--paper);
+            border: 1px solid var(--rule);
+            border-radius: 8px;
+            padding: 1rem 1.5rem;
+            flex: 1;
+            box-shadow: 0 1px 4px var(--shadow);
+        }
+
+        .stat-card .label {
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: #888;
+            font-weight: 500;
+        }
+
+        .stat-card .value {
+            font-family: 'Playfair Display', serif;
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--ink);
+            line-height: 1.2;
+        }
+
+        /* Form card */
+        .form-card {
+            background: var(--paper);
+            border: 1px solid var(--rule);
+            border-radius: 10px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 2px 12px var(--shadow);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .form-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--accent), var(--gold));
+        }
+
+        .form-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+        }
+
+        .form-title .icon {
+            width: 28px;
+            height: 28px;
+            background: var(--accent);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 0.85rem;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 0.4rem;
+        }
+
+        label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 1.2px;
+            font-weight: 500;
+            color: #666;
+        }
+
+        input {
+            background: white;
+            border: 1.5px solid var(--rule);
+            border-radius: 6px;
+            padding: 0.65rem 0.9rem;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 0.95rem;
+            color: var(--ink);
+            transition: border-color 0.2s, box-shadow 0.2s;
+            outline: none;
+        }
+
+        input:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(200, 71, 58, 0.1);
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 0.8rem;
+            margin-top: 1.2rem;
+        }
+
+        .btn {
+            font-family: 'DM Sans', sans-serif;
+            font-size: 0.88rem;
+            font-weight: 500;
+            padding: 0.65rem 1.4rem;
+            border-radius: 6px;
+            border: none;
+            cursor: pointer;
+            letter-spacing: 0.3px;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: var(--ink);
+            color: var(--cream);
+        }
+
+        .btn-primary:hover {
+            background: #2d2d4e;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px var(--shadow);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: var(--ink);
+            border: 1.5px solid var(--rule);
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--ink);
+        }
+
+        .btn-danger {
+            background: var(--accent);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #b03a2e;
+        }
+
+        /* Search */
+        .search-bar {
+            display: flex;
+            gap: 0.8rem;
+            margin-bottom: 1.2rem;
+            align-items: center;
+        }
+
+        .search-bar input {
+            flex: 1;
+            padding: 0.7rem 1rem;
+        }
+
+        /* Table */
+        .table-card {
+            background: var(--paper);
+            border: 1px solid var(--rule);
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 2px 12px var(--shadow);
+        }
+
+        .table-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 1.2rem 1.5rem;
+            border-bottom: 1px solid var(--rule);
+            background: white;
+        }
+
+        .table-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.15rem;
+            font-weight: 700;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        thead {
+            background: var(--ink);
+            color: var(--cream);
+        }
+
+        th {
+            padding: 0.75rem 1rem;
+            text-align: left;
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            font-weight: 500;
+        }
+
+        tbody tr {
+            border-bottom: 1px solid var(--rule);
+            transition: background 0.15s;
+        }
+
+        tbody tr:last-child {
+            border-bottom: none;
+        }
+
+        tbody tr:hover {
+            background: rgba(212, 168, 83, 0.06);
+        }
+
+        td {
+            padding: 0.85rem 1rem;
+            font-size: 0.92rem;
+        }
+
+        .pupil-name {
+            font-weight: 500;
+        }
+
+        .age-badge {
+            display: inline-block;
+            background: var(--ink);
+            color: var(--cream);
+            font-size: 0.72rem;
+            font-weight: 600;
+            padding: 0.15rem 0.55rem;
+            border-radius: 20px;
+            letter-spacing: 0.5px;
+        }
+
+        .action-btns {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .btn-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 6px;
+            border: 1.5px solid var(--rule);
+            background: white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.85rem;
+            transition: all 0.15s;
+        }
+
+        .btn-icon:hover {
+            border-color: var(--ink);
+            background: var(--ink);
+            color: var(--cream);
+        }
+
+        .btn-icon.del:hover {
+            border-color: var(--accent);
+            background: var(--accent);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 4rem 2rem;
+            color: #aaa;
+        }
+
+        .empty-state .big {
+            font-size: 3rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .empty-state p {
+            font-size: 0.9rem;
+        }
+
+        /* Modal */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(26, 26, 46, 0.6);
+            z-index: 200;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(3px);
+        }
+
+        .modal-overlay.open {
+            display: flex;
+        }
+
+        .modal {
+            background: var(--paper);
+            border-radius: 12px;
+            padding: 2rem;
+            width: 90%;
+            max-width: 480px;
+            box-shadow: 0 20px 60px rgba(26, 26, 46, 0.3);
+            animation: modalIn 0.25s ease;
+        }
+
+        @keyframes modalIn {
+            from {
+                transform: translateY(20px);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+        }
+
+        @media (max-width: 600px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .stats-bar {
+                flex-wrap: wrap;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <div class="logo">Class<span>Roll</span></div>
+        <div class="header-meta">Pupil Management System</div>
+    </header>
+
+    <main>
+
+        <!-- Stats -->
+        <div class="stats-bar">
+            <div class="stat-card">
+                <div class="label">Total Pupils</div>
+                <div class="value" id="statTotal">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="label">Avg. Age</div>
+                <div class="value" id="statAvgAge">—</div>
+            </div>
+            <div class="stat-card">
+                <div class="label">Youngest</div>
+                <div class="value" id="statYoungest">—</div>
+            </div>
+            <div class="stat-card">
+                <div class="label">Oldest</div>
+                <div class="value" id="statOldest">—</div>
+            </div>
+        </div>
+
+        <!-- Add Form -->
+        <div class="form-card">
+            <div class="form-title">
+                <div class="icon">+</div>
+                Add New Pupil
+            </div>
+            <div class="form-grid">
+                <div class="field">
+                    <label>First Name</label>
+                    <input type="text" id="firstName" placeholder="e.g. Alice" />
+                </div>
+                <div class="field">
+                    <label>Last Name</label>
+                    <input type="text" id="lastName" placeholder="e.g. Johnson" />
+                </div>
+                <div class="field">
+                    <label>Age</label>
+                    <input type="number" id="age" placeholder="e.g. 12" min="1" max="25" />
+                </div>
+                <div class="field">
+                    <label>Date of Birth</label>
+                    <input type="date" id="dob" />
+                </div>
+            </div>
+            <div class="form-actions">
+                <button class="btn btn-primary" onclick="createPupil()">Enroll Pupil</button>
+                <button class="btn btn-secondary" onclick="clearForm()">Clear</button>
+            </div>
+        </div>
+
+        <!-- Table -->
+        <div class="table-card">
+            <div class="table-header">
+                <div class="table-title">Class Register</div>
+                <div class="search-bar">
+                    <input type="text" id="searchInput" placeholder="Search pupils…" oninput="filterTable()"
+                        style="width:200px" />
+                </div>
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Full Name</th>
+                        <th>Age</th>
+                        <th>Date of Birth</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="pupilsBody">
+                    <tr>
+                        <td colspan="5">
+                            <div class="empty-state">
+                                <div class="big">📋</div>
+                                <p>No pupils enrolled yet.</p>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+    </main>
+
+    <!-- Edit Modal -->
+    <div class="modal-overlay" id="editModal">
+        <div class="modal">
+            <div class="modal-title">Edit Pupil</div>
+            <div class="form-grid">
+                <div class="field">
+                    <label>First Name</label>
+                    <input type="text" id="editFirstName" />
+                </div>
+                <div class="field">
+                    <label>Last Name</label>
+                    <input type="text" id="editLastName" />
+                </div>
+                <div class="field">
+                    <label>Age</label>
+                    <input type="number" id="editAge" min="1" max="25" />
+                </div>
+                <div class="field">
+                    <label>Date of Birth</label>
+                    <input type="date" id="editDob" />
+                </div>
+            </div>
+            <div class="form-actions" style="margin-top:1.5rem">
+                <button class="btn btn-primary" onclick="saveEdit()">Save Changes</button>
+                <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Delete Confirm Modal -->
+    <div class="modal-overlay" id="deleteModal">
+        <div class="modal">
+            <div class="modal-title">Delete Pupil?</div>
+            <p style="margin-bottom:1.5rem;color:#555;font-size:0.92rem;">This action cannot be undone. The pupil record
+                will be permanently removed.</p>
+            <div class="form-actions">
+                <button class="btn btn-danger" onclick="confirmDelete()">Yes, Delete</button>
+                <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast"></div>
+
+    <script>
+        let allPupils = [];
+        let editingId = null;
+        let deletingId = null;
+
+        async function fetchPupils() {
+            const res = await fetch('/api/pupils');
+            allPupils = await res.json();
+            renderTable(allPupils);
+            updateStats(allPupils);
+        }
+
+        function updateStats(pupils) {
+            document.getElementById('statTotal').textContent = pupils.length;
+            if (!pupils.length) {
+                document.getElementById('statAvgAge').textContent = '—';
+                document.getElementById('statYoungest').textContent = '—';
+                document.getElementById('statOldest').textContent = '—';
+                return;
+            }
+            const ages = pupils.map(p => p.age);
+            const avg = (ages.reduce((a, b) => a + b, 0) / ages.length).toFixed(1);
+            document.getElementById('statAvgAge').textContent = avg;
+            document.getElementById('statYoungest').textContent = Math.min(...ages);
+            document.getElementById('statOldest').textContent = Math.max(...ages);
+        }
+
+        function renderTable(pupils) {
+            const tbody = document.getElementById('pupilsBody');
+            if (!pupils.length) {
+                tbody.innerHTML = `<tr><td colspan="5"><div class="empty-state"><div class="big">📋</div><p>No pupils found.</p></div></td></tr>`;
+                return;
+            }
+            tbody.innerHTML = pupils.map((p, i) => `
+      <tr>
+        <td style="color:#aaa;font-size:0.8rem">${i + 1}</td>
+        <td class="pupil-name">${p.last_name}, ${p.first_name}</td>
+        <td><span class="age-badge">${p.age}</span></td>
+        <td>${formatDate(p.date_of_birth)}</td>
+        <td>
+          <div class="action-btns">
+            <button class="btn-icon" title="Edit" onclick="openEdit(${p.id})">✏️</button>
+            <button class="btn-icon del" title="Delete" onclick="openDelete(${p.id})">🗑️</button>
+          </div>
+        </td>
+      </tr>
+    `).join('');
+        }
+
+        function formatDate(dateStr) {
+            if (!dateStr) return '—';
+            const d = new Date(dateStr + 'T00:00:00');
+            return d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+        }
+
+        function filterTable() {
+            const q = document.getElementById('searchInput').value.toLowerCase();
+            const filtered = allPupils.filter(p =>
+                p.first_name.toLowerCase().includes(q) ||
+                p.last_name.toLowerCase().includes(q)
+            );
+            renderTable(filtered);
+        }
+
+        async function createPupil() {
+            const fn = document.getElementById('firstName').value.trim();
+            const ln = document.getElementById('lastName').value.trim();
+            const age = parseInt(document.getElementById('age').value);
+            const dob = document.getElementById('dob').value;
+
+            if (!fn || !ln || !age || !dob) return showToast('Please fill in all fields.', true);
+
+            const res = await fetch('/api/pupils', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ first_name: fn, last_name: ln, age, date_of_birth: dob })
+            });
+            if (res.ok) {
+                clearForm();
+                fetchPupils();
+                showToast('Pupil enrolled successfully!');
+            } else {
+                showToast('Failed to enroll pupil.', true);
+            }
+        }
+
+        function clearForm() {
+            ['firstName', 'lastName', 'age', 'dob'].forEach(id => document.getElementById(id).value = '');
+        }
+
+        function openEdit(id) {
+            const p = allPupils.find(x => x.id === id);
+            if (!p) return;
+            editingId = id;
+            document.getElementById('editFirstName').value = p.first_name;
+            document.getElementById('editLastName').value = p.last_name;
+            document.getElementById('editAge').value = p.age;
+            document.getElementById('editDob').value = p.date_of_birth;
+            document.getElementById('editModal').classList.add('open');
+        }
+
+        async function saveEdit() {
+            const fn = document.getElementById('editFirstName').value.trim();
+            const ln = document.getElementById('editLastName').value.trim();
+            const age = parseInt(document.getElementById('editAge').value);
+            const dob = document.getElementById('editDob').value;
+
+            if (!fn || !ln || !age || !dob) return showToast('Please fill in all fields.', true);
+
+            const res = await fetch(`/api/pupils/${editingId}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ first_name: fn, last_name: ln, age, date_of_birth: dob })
+            });
+            if (res.ok) {
+                closeModal();
+                fetchPupils();
+                showToast('Pupil updated successfully!');
+            } else {
+                showToast('Failed to update pupil.', true);
+            }
+        }
+
+        function openDelete(id) {
+            deletingId = id;
+            document.getElementById('deleteModal').classList.add('open');
+        }
+
+        async function confirmDelete() {
+            const res = await fetch(`/api/pupils/${deletingId}`, { method: 'DELETE' });
+            if (res.ok) {
+                closeModal();
+                fetchPupils();
+                showToast('Pupil removed from register.');
+            } else {
+                showToast('Failed to delete pupil.', true);
+            }
+        }
+
+        function closeModal() {
+            document.querySelectorAll('.modal-overlay').forEach(m => m.classList.remove('open'));
+            editingId = null;
+            deletingId = null;
+        }
+
+        function showToast(msg, isError = false) {
+            const t = document.getElementById('toast');
+            t.textContent = msg;
+            t.className = isError ? 'show error' : 'show';
+            setTimeout(() => t.className = '', 3000);
+        }
+
+        // Close modal on overlay click
+        document.querySelectorAll('.modal-overlay').forEach(overlay => {
+            overlay.addEventListener('click', e => { if (e.target === overlay) closeModal(); });
+        });
+
+        fetchPupils();
+    </script>
+</body>
+
+</html>
